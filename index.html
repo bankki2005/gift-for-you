@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ของขวัญชิ้นพิเศษสำหรับคุณ 🎁</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Kanit', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    body {
+      background: #0f0c29;
+      color: #ffffff;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+      transition: background 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Animated Mesh Gradient Backgrounds */
+    .bg-0 { background: radial-gradient(circle at 20% 20%, #3b1d7a 0%, #1a103c 50%, #0d091f 100%); }
+    .bg-1 { background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 45%, #ff9a76 100%); }
+    .bg-2 { background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); }
+    .bg-3 { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+    .bg-4 { background: linear-gradient(135deg, #00c6fb 0%, #005bea 100%); }
+    .bg-5 { background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); }
+    .bg-6 { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 45%, #a1c4fd 100%); }
+
+    /* Ambient Floating Particles */
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(50px);
+      opacity: 0.45;
+      pointer-events: none;
+      animation: orbFloat 8s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 220px; height: 220px; background: rgba(255, 255, 255, 0.35); top: -40px; right: -40px; }
+    .orb-2 { width: 260px; height: 260px; background: rgba(255, 255, 255, 0.25); bottom: -60px; left: -60px; animation-delay: -4s; }
+
+    @keyframes orbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(25px, 35px) scale(1.15); }
+    }
+
+    /* Story Progress Bars */
+    .progress-container {
+      position: absolute;
+      top: 14px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      gap: 6px;
+      z-index: 30;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 3.5px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #ffffff;
+      border-radius: 999px;
+      transition: width 0.05s linear;
+    }
+
+    .slide-counter {
+      position: absolute;
+      top: 26px;
+      right: 16px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.75;
+      z-index: 30;
+      letter-spacing: 0.5px;
+    }
+
+    /* Slides Wrapper */
+    .slides-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 58px 26px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(40px) scale(0.96);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0) scale(1);
+    }
+
+    .slide.prev {
+      opacity: 0;
+      transform: translateX(-40px) scale(0.96);
+    }
+
+    /* Staggered Reveal Children */
+    .slide .reveal-1,
+    .slide .reveal-2,
+    .slide .reveal-3,
+    .slide .reveal-4 {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide.active .reveal-1 { opacity: 1; transform: translateY(0); transition-delay: 0.08s; }
+    .slide.active .reveal-2 { opacity: 1; transform: translateY(0); transition-delay: 0.18s; }
+    .slide.active .reveal-3 { opacity: 1; transform: translateY(0); transition-delay: 0.28s; }
+    .slide.active .reveal-4 { opacity: 1; transform: translateY(0); transition-delay: 0.38s; }
+
+    /* Glassmorphism Icon Card */
+    .glass-icon-card {
+      width: 118px;
+      height: 118px;
+      border-radius: 34px;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18), inset 0 2px 12px rgba(255, 255, 255, 0.4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 26px;
+      animation: floatCard 3.2s ease-in-out infinite;
+    }
+
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-9px) rotate(2deg); }
+    }
+
+    /* Typography */
+    h1 {
+      font-size: 2.05rem;
+      font-weight: 800;
+      line-height: 1.24;
+      margin-bottom: 14px;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    p.subtitle {
+      font-size: 1.08rem;
+      font-weight: 400;
+      line-height: 1.65;
+      color: rgba(255, 255, 255, 0.94);
+      max-width: 340px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Name Input & Role Pills on Slide 1 */
+    .input-group {
+      width: 100%;
+      max-width: 320px;
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 25;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 600;
+      text-align: center;
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    .name-input::placeholder {
+      color: rgba(255, 255, 255, 0.6);
+      font-weight: 400;
+    }
+
+    .name-input:focus {
+      border-color: #FFD700;
+      background: rgba(255, 255, 255, 0.24);
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.25);
+    }
+
+    .role-pills {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .role-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .role-pill.selected {
+      background: #FFD700;
+      color: #1f1635;
+      border-color: #FFD700;
+      font-weight: 700;
+      transform: scale(1.04);
+    }
+
+    /* Buttons */
+    .btn-primary {
+      margin-top: 8px;
+      padding: 15px 30px;
+      border-radius: 999px;
+      border: none;
+      background: #ffffff;
+      color: #1f1635;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.94);
+    }
+
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.85), transparent);
+      transform: skewX(-20deg);
+      animation: shimmer 2.5s infinite;
+    }
+
+    @keyframes shimmer {
+      100% { left: 160%; }
+    }
+
+    .btn-heart {
+      margin-top: 26px;
+      padding: 14px 28px;
+      border-radius: 999px;
+      background: #ff4d6d;
+      border: none;
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(255, 77, 109, 0.35);
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 25;
+    }
+
+    .btn-heart:active {
+      transform: scale(0.9);
+    }
+
+    .btn-replay {
+      margin-top: 14px;
+      background: transparent;
+      border: none;
+      color: #3d2c5a;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 8px 16px;
+      z-index: 25;
+    }
+
+    /* Custom Animations inside SVG */
+    .gift-wiggle {
+      transform-origin: center;
+      animation: wiggle 1.8s ease-in-out infinite;
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-6deg) scale(1.05); }
+      40% { transform: rotate(6deg) scale(1.05); }
+      60% { transform: rotate(-3deg) scale(1.02); }
+      80% { transform: rotate(3deg) scale(1.02); }
+    }
+
+    .heart-beat {
+      transform-origin: center;
+      animation: heartbeat 1.3s ease-in-out infinite;
+    }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.16); }
+      45% { transform: scale(0.98); }
+      65% { transform: scale(1.12); }
+    }
+
+    .water-fill {
+      animation: fillWater 3s ease-in-out infinite alternate;
+      transform-origin: bottom;
+    }
+    @keyframes fillWater {
+      0% { transform: scaleY(0.35); }
+      100% { transform: scaleY(0.92); }
+    }
+
+    .pen-write {
+      animation: writeMotion 2s ease-in-out infinite;
+    }
+    @keyframes writeMotion {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(6px, -4px) rotate(-6deg); }
+      50% { transform: translate(12px, 0px) rotate(2deg); }
+      75% { transform: translate(6px, 3px) rotate(-4deg); }
+    }
+
+    /* Floating Hearts */
+    .floating-heart {
+      position: absolute;
+      font-size: 26px;
+      pointer-events: none;
+      z-index: 50;
+      animation: flyHeart 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes flyHeart {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.6); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), -220px) scale(1.4) rotate(var(--rot)); }
+    }
+
+    .hint-footer {
+      position: absolute;
+      bottom: 14px;
+      font-size: 11.5px;
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    /* Warm paper, plum ink and gold accents */
+    body {
+      background: radial-gradient(ellipse at 15% 10%, #48304b, transparent 50%),
+                  radial-gradient(ellipse at 85% 90%, #342743, transparent 48%), #1d1727;
+      min-height: 100dvh;
+    }
+    #app {
+      isolation: isolate;
+      height: 100dvh;
+      max-width: 480px;
+      box-shadow: 0 22px 70px #100b1b70;
+    }
+    .bg-0, .bg-1, .bg-2, .bg-3, .bg-4, .bg-5, .bg-6 {
+      color: #fff5e9;
+      background-color: #30203b;
+    }
+    .bg-0 { background: radial-gradient(ellipse at 80% 8%, #76506a 0%, transparent 48%), linear-gradient(155deg,#39253f,#21182c 80%); }
+    .bg-1 { background: radial-gradient(ellipse at 85% 15%,#95566b,transparent 55%),linear-gradient(145deg,#573047,#302038); }
+    .bg-2 { background: radial-gradient(ellipse at 80% 15%,#93634c,transparent 55%),linear-gradient(145deg,#553744,#312336); }
+    .bg-3 { background: radial-gradient(ellipse at 85% 10%,#527669,transparent 55%),linear-gradient(145deg,#304e4b,#25363e); }
+    .bg-4 { background: radial-gradient(ellipse at 85% 10%,#497e91,transparent 55%),linear-gradient(145deg,#304d69,#263449); }
+    .bg-5 { background: radial-gradient(ellipse at 85% 10%,#745c8d,transparent 55%),linear-gradient(145deg,#493653,#30253f); }
+    .bg-6 { background: radial-gradient(ellipse at 80% 12%,#fff1c9,transparent 55%),linear-gradient(150deg,#f4d9d5,#e6d9ec); }
+    #app::before {
+      content: ""; position: absolute; inset: 9px; border: 1px solid #f8dcad38;
+      border-radius: 24px; pointer-events: none; z-index: 2;
+    }
+    .ambient-orb { opacity: .18; filter: blur(42px); }
+    .progress-container { top: max(20px, env(safe-area-inset-top)); left: 24px; right: 24px; gap: 5px; }
+    .progress-track { height: 3px; background: #fff5e93b; }
+    .progress-fill { background: #f4cf92; }
+    .slide-counter { top: max(31px, calc(env(safe-area-inset-top) + 10px)); right: 24px; font-size: 11px; }
+    .slide { padding: 68px 30px 52px; overflow-y: auto; overscroll-behavior: contain; }
+    .glass-icon-card {
+      flex-shrink: 0; width: 100px; height: 100px; border-radius: 30px;
+      border: 1px solid #f6dca570; background: linear-gradient(145deg,#fff4d832,#fff4d80c);
+      box-shadow: 0 12px 30px #160d252e, inset 0 1px 0 #fff7dd45;
+      margin-bottom: 24px;
+    }
+    h1 { font-size: clamp(1.65rem, 7vw, 2.15rem); font-weight: 700; line-height: 1.38; text-shadow: none; overflow-wrap: anywhere; }
+    p.subtitle { font-size: clamp(.98rem, 4.2vw, 1.1rem); line-height: 1.75; color: #fff3e3df; text-shadow: none; }
+    .input-group { margin-top: 24px; gap: 13px; }
+    .name-input { background: #fff7e91a; border: 1px solid #f6dca56b; border-radius: 16px; min-height: 50px; }
+    .name-input:focus { outline: 2px solid #f4cf92; outline-offset: 2px; box-shadow: none; }
+    .role-pill { padding: 8px 11px; border-color: #fff3db44; background: #fff4df10; }
+    .role-pill.selected { background: #f4cf92; border-color: #f4cf92; color: #32223b; transform: none; }
+    .btn-primary { background: #f4cf92; color: #302039; border-radius: 16px; min-height: 50px; box-shadow: 0 8px 20px #160d2530; }
+    .btn-primary::after { display: none; }
+    .btn-heart { background: #773b56; border-radius: 16px; box-shadow: 0 8px 20px #773b5633; }
+    .hint-footer { bottom: max(20px, env(safe-area-inset-bottom)); left: 24px; right: 24px; text-align: center; opacity: .75; }
+    .btn-replay { text-decoration: underline; text-underline-offset: 4px; }
+    button:focus-visible { outline: 2px solid #f4cf92; outline-offset: 3px; }
+    @media (min-width: 600px) and (min-height: 650px) {
+      #app { height: min(850px, 94dvh); border-radius: 30px; }
+    }
+    @media (max-height: 570px) {
+      .slide { justify-content: flex-start; padding-top: 62px; }
+      .glass-icon-card { margin-top: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+
+
+    /* Layered, animated lighting and illustrated frames */
+    #app { background-size: 160% 160%; }
+    #app::after {
+      content:""; position:absolute; inset:0; pointer-events:none; z-index:1;
+      background: repeating-linear-gradient(115deg, transparent 0 38px, #fff3d804 39px 40px, transparent 41px 78px);
+      animation: grainDrift 18s linear infinite;
+    }
+    .sky-dust { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:1; }
+    .spark {
+      position:absolute; left:var(--x); top:var(--y); width:var(--size); height:var(--size);
+      border-radius:50%; background:#ffe7b5; opacity:0;
+      box-shadow:0 0 9px #ffdc9899;
+      animation: twinkle var(--speed) ease-in-out var(--delay) infinite;
+    }
+    .spark.star { border-radius:0; clip-path:polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+    @keyframes twinkle {
+      0%,100% { opacity:.12; transform:translateY(0) scale(.7); }
+      45% { opacity:.85; transform:translateY(-12px) scale(1.25); }
+      70% { opacity:.35; }
+    }
+    @keyframes grainDrift { to { background-position:156px 0; } }
+    .slide { z-index:3; transform:translateX(36px) scale(.96); transition:opacity .55s ease, transform .75s cubic-bezier(.16,1,.3,1); }
+    .slide.active { transform:translateX(0) scale(1); }
+    .slide.prev { transform:translateX(-36px) scale(.96); }
+    .slide::before {
+      content:attr(data-caption); display:block; flex-shrink:0;
+      color:#f5d49e; font-size:10px; font-weight:600; letter-spacing:.22em;
+      border:1px solid #f5d49e45; border-radius:99px; padding:5px 13px; margin-bottom:22px;
+      opacity:0; transform:translateY(10px); transition:opacity .5s ease, transform .6s ease;
+    }
+    .slide.active::before { opacity:1; transform:translateY(0); }
+    .bg-6 .slide.active::before { color:#65445d; border-color:#65445d55; }
+    .glass-icon-card {
+      position:relative; border-radius:32px; margin-bottom:26px;
+      background:linear-gradient(145deg,#fff0d83d,#fff0d809);
+      animation: iconHover 4s ease-in-out infinite;
+    }
+    .glass-icon-card::before, .glass-icon-card::after {
+      content:""; position:absolute; pointer-events:none; border-radius:38px;
+    }
+    .glass-icon-card::before { inset:-7px; border:1px solid #f8dba747; animation: halo 3.5s ease-out infinite; }
+    .glass-icon-card::after {
+      inset:-13px; border:1px dashed #f8dba75c;
+      animation: orbit 22s linear infinite;
+    }
+    .glass-icon-card svg { filter:drop-shadow(0 4px 7px #1c122644); }
+    .slide.active .glass-icon-card svg { animation: iconIn .85s cubic-bezier(.16,1,.3,1) both; }
+    .slide[data-index="2"].active .glass-icon-card::before { animation-duration:1.7s; }
+    .slide[data-index="4"] .glass-icon-card::after { animation-duration:12s; border-style:solid; border-color:#a8e5ed55; }
+    .slide[data-index="5"] .glass-icon-card::after { animation-direction:reverse; }
+    .slide[data-index="6"] .glass-icon-card::before { border-color:#98678866; }
+    .slide[data-index="6"] .glass-icon-card::after { border-color:#98678855; }
+    @keyframes iconHover { 0%,100% { transform:translateY(0) rotate(-1deg); } 50% { transform:translateY(-7px) rotate(1deg); } }
+    @keyframes halo { 0% { transform:scale(.94); opacity:.8; } 85%,100% { transform:scale(1.18); opacity:0; } }
+    @keyframes orbit { to { transform:rotate(360deg); } }
+    @keyframes iconIn { 0% { opacity:0; transform:scale(.65) rotate(-16deg); } 100% { opacity:1; transform:scale(1) rotate(0); } }
+    .slide .reveal-1,.slide .reveal-2,.slide .reveal-3,.slide .reveal-4 {
+      transition:opacity .6s ease, transform .8s cubic-bezier(.16,1,.3,1);
+      transform:translateY(26px);
+    }
+    .slide.active .reveal-1,.slide.active .reveal-2,.slide.active .reveal-3,.slide.active .reveal-4 { transform:translateY(0); }
+    .slide.active .reveal-1 { transition-delay:.08s; }
+    .slide.active .reveal-2 { transition-delay:.22s; }
+    .slide.active .reveal-3 { transition-delay:.38s; }
+    .slide.active .reveal-4 { transition-delay:.52s; }
+    h1 { letter-spacing:-.025em; text-wrap:balance; }
+    p.subtitle { max-width:355px; text-wrap:pretty; }
+    .btn-primary { position:relative; overflow:hidden; transition:transform .2s, box-shadow .2s; }
+    .btn-primary::after {
+      display:block; width:40%; left:-55%;
+      background:linear-gradient(90deg,transparent,#fff8dfb0,transparent);
+      animation: sheen 3.8s ease-in-out infinite;
+    }
+    @keyframes sheen { 0%,55% { left:-55%; } 85%,100% { left:135%; } }
+    .btn-primary:hover,.btn-heart:hover { transform:translateY(-2px); }
+    .role-pill { transition:background .25s, color .25s, transform .25s, border-color .25s; }
+    .progress-fill { box-shadow:0 0 8px #f4cf9277; }
+    .slide-counter { font-variant-numeric:tabular-nums; }
+    @media (prefers-reduced-motion:reduce) {
+      .spark,.glass-icon-card::before,.glass-icon-card::after,#app::after { animation:none !important; }
+      .spark { opacity:.25; }
+      .slide,.slide * { transition-delay:0s !important; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <div id="app" class="bg-0">
+    <div class="sky-dust" aria-hidden="true" id="skyDust"></div>
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+
+    <!-- Top Progress Bars -->
+    <div class="progress-container" id="progressContainer"></div>
+    <div class="slide-counter" id="slideCounter">1 / 7</div>
+
+    <!-- Slides -->
+    <div class="slides-wrapper" id="slidesWrapper">
+
+      <!-- Slide 1: Welcome + Name Input -->
+      <div class="slide active" data-index="0">
+        <div class="glass-icon-card reveal-1" style="width: 104px; height: 104px; margin-bottom: 18px;">
+          <svg class="gift-wiggle" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#FFD700" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 12 20 22 4 22 4 12"></polyline>
+            <rect x="2" y="7" width="20" height="5" rx="1"></rect>
+            <line x1="12" y1="22" x2="12" y2="7"></line>
+            <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
+            <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+          </svg>
+        </div>
+        <h1 class="reveal-2" style="font-size: 1.95rem; margin-bottom: 8px;">ยินดีด้วย! 🎁</h1>
+        <p class="subtitle reveal-3" style="font-size: 1rem;">คุณคือผู้โชคดีที่ได้ของขวัญชิ้นนี้<br>บอกชื่อเล่นของคุณหน่อยสิ 👇</p>
+
+        <div class="input-group reveal-4">
+          <input type="text" autocomplete="off" aria-label="ชื่อเล่น" id="nameInput" class="name-input" placeholder="พิมพ์ชื่อเล่นตรงนี้ (เช่น มายด์)" maxlength="20" />
+          
+          <div class="role-pills" id="rolePills">
+            <button type="button" class="role-pill selected" data-role="grad">🎓 ใกล้เรียนจบ</button>
+            <button type="button" class="role-pill" data-role="work">💼 วัยทำงาน</button>
+            <button type="button" class="role-pill" data-role="kid">🧸 เด็กน้อย</button>
+          </div>
+
+          <button type="button" class="btn-primary" onclick="startExperience(event)">เปิดกล่องของขวัญ 👉</button>
+        </div>
+      </div>
+
+      <!-- Slide 2: Praise -->
+      <div class="slide" data-index="1">
+        <div class="glass-icon-card reveal-1">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="#FFF3B0" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+        </div>
+        <h1 class="reveal-2" id="s2-title">ปีที่ผ่านมา...<br>เก่งมากเลยนะ ✨</h1>
+        <p class="subtitle reveal-3" id="s2-desc"></p>
+      </div>
+
+      <!-- Slide 3: Encouragement -->
+      <div class="slide" data-index="2">
+        <div class="glass-icon-card reveal-1">
+          <svg class="heart-beat" width="64" height="64" viewBox="0 0 24 24" fill="#FF4D6D" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </div>
+        <h1 class="reveal-2" id="s3-title">สมควรได้รับสิ่งดีๆ 💛</h1>
+        <p class="subtitle reveal-3" id="s3-desc"></p>
+      </div>
+
+      <!-- Slide 4: Why these 2 gifts -->
+      <div class="slide" data-index="3">
+        <div class="glass-icon-card reveal-1">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"></path>
+          </svg>
+        </div>
+        <h1 class="reveal-2">และนี่คือเหตุผล...</h1>
+        <p class="subtitle reveal-3" id="s4-desc"></p>
+      </div>
+
+      <!-- Slide 5: Tumbler -->
+      <div class="slide" data-index="4">
+        <div class="glass-icon-card reveal-1">
+          <svg width="68" height="68" viewBox="0 0 64 64" fill="none">
+            <rect x="20" y="14" width="24" height="42" rx="6" stroke="#ffffff" stroke-width="3"/>
+            <rect x="24" y="8" width="16" height="6" rx="2" fill="#ffffff"/>
+            <rect class="water-fill" x="22" y="20" width="20" height="34" rx="4" fill="#7CE8FF" opacity="0.85"/>
+            <line x1="20" y1="24" x2="27" y2="24" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+            <line x1="20" y1="33" x2="27" y2="33" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+            <line x1="20" y1="42" x2="27" y2="42" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1 class="reveal-2">💧 แก้วน้ำบอกเวลา</h1>
+        <p class="subtitle reveal-3" id="s5-desc"></p>
+      </div>
+
+      <!-- Slide 6: Notebook -->
+      <div class="slide" data-index="5">
+        <div class="glass-icon-card reveal-1">
+          <svg width="68" height="68" viewBox="0 0 64 64" fill="none">
+            <rect x="16" y="12" width="28" height="40" rx="4" fill="rgba(255,255,255,0.25)" stroke="#ffffff" stroke-width="3"/>
+            <line x1="22" y1="12" x2="22" y2="52" stroke="#ffffff" stroke-width="2.5"/>
+            <line x1="27" y1="22" x2="38" y2="22" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+            <line x1="27" y1="29" x2="36" y2="29" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+            <g class="pen-write">
+              <path d="M46 18L51 23L37 37L31 38L32 32L46 18Z" fill="#FFE66D" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+            </g>
+          </svg>
+        </div>
+        <h1 class="reveal-2">📓 สมุดโน้ตคู่ใจ</h1>
+        <p class="subtitle reveal-3" id="s6-desc"></p>
+      </div>
+
+      <!-- Slide 7: Finale -->
+      <div class="slide" data-index="6">
+        <div class="glass-icon-card reveal-1">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5.8 11.3 2 22l10.7-3.79"></path>
+            <path d="M4 3h.01"></path>
+            <path d="M22 8h.01"></path>
+            <path d="M15 2h.01"></path>
+            <path d="M22 20h.01"></path>
+            <path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10"></path>
+            <path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17"></path>
+            <path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7"></path>
+            <path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z"></path>
+          </svg>
+        </div>
+        <h1 class="reveal-2" id="s7-title" style="color: #2b1d42; text-shadow: none;"></h1>
+        <p class="subtitle reveal-3" id="s7-desc" style="color: #3d2c5a; text-shadow: none;"></p>
+        
+        <button type="button" class="btn-heart reveal-4" id="heartBtn" onclick="sendHeart(event)">
+          ส่งหัวใจให้<span id="btnName">ตัวเอง</span> ❤️ <span id="heartCount"></span>
+        </button>
+        <button type="button" class="btn-replay reveal-4" onclick="restartStory(event)">🔄 เล่นอีกครั้ง / เปลี่ยนชื่อ</button>
+      </div>
+
+    </div>
+
+    <div class="hint-footer" id="hintFooter">พิมพ์ชื่อแล้วกดเปิดกล่องได้เลย</div>
+  </div>
+
+  <script>
+    const totalSlides = 7;
+    let currentSlide = 0;
+    let progress = 0;
+    let isPaused = false;
+    let timerInterval = null;
+    let heartClicks = 0;
+    let userName = '';
+    let userRole = 'grad';
+
+    const SLIDE_DURATION = 9000;
+    const TICK = 50;
+
+    const app = document.getElementById('app');
+    const slides = document.querySelectorAll('.slide');
+    const progressContainer = document.getElementById('progressContainer');
+    const slideCounter = document.getElementById('slideCounter');
+    const hintFooter = document.getElementById('hintFooter');
+    const nameInput = document.getElementById('nameInput');
+
+    // เริ่มต้นด้วยช่องชื่อว่างสำหรับผู้เข้าชมแต่ละคน
+    nameInput.value = '';
+    document.querySelectorAll('.role-pill').forEach(pill => {
+      pill.classList.toggle('selected', pill.dataset.role === userRole);
+      pill.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.querySelectorAll('.role-pill').forEach(p => p.classList.remove('selected'));
+        pill.classList.add('selected');
+        userRole = pill.dataset.role;
+      });
+    });
+
+    const captions = ['GIFT FOR YOU', 'A LITTLE PRAISE', 'BE KIND TO YOU', 'THE THOUGHT', 'GIFT 01', 'GIFT 02', 'FOR YOUR NEXT CHAPTER'];
+    slides.forEach((slide, i) => { slide.dataset.caption = captions[i]; });
+    const dust = document.getElementById('skyDust');
+    for (let i = 0; i < 28; i++) {
+      const spark = document.createElement('i');
+      spark.className = i % 4 === 0 ? 'spark star' : 'spark';
+      spark.style.setProperty('--x', ((i * 37 + 7) % 100) + '%');
+      spark.style.setProperty('--y', ((i * 53 + 11) % 100) + '%');
+      spark.style.setProperty('--size', (i % 4 === 0 ? 10 : 3 + i % 3) + 'px');
+      spark.style.setProperty('--speed', (3 + i % 5) + 's');
+      spark.style.setProperty('--delay', (-i * .43) + 's');
+      dust.appendChild(spark);
+    }
+
+    // สร้าง Progress Bars
+    for (let i = 0; i < totalSlides; i++) {
+      const track = document.createElement('div');
+      track.className = 'progress-track';
+      const fill = document.createElement('div');
+      fill.className = 'progress-fill';
+      fill.id = `fill-${i}`;
+      track.appendChild(fill);
+      progressContainer.appendChild(track);
+    }
+
+    // ใส่ชื่อและปรับข้อความตามกลุ่มวัย
+    function applyPersonalization() {
+      const raw = nameInput.value.trim();
+      userName = raw || 'คนเก่ง';
+
+      const n = userName;
+      const safeName = n.replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      document.getElementById('btnName').textContent = n;
+      document.getElementById('s2-title').innerHTML = `ปีที่ผ่านมา...<br>${safeName}เก่งมากเลยนะ ✨`;
+      document.getElementById('s3-title').innerHTML = `${safeName}สมควรได้รับ<br>สิ่งดีๆ 💛`;
+      document.getElementById('s4-desc').innerHTML = `ที่เราตั้งใจเลือกของ 2 สิ่งนี้<br>มาใส่ไว้ในกล่องของขวัญให้${safeName}`;
+
+      if (userRole === 'grad') {
+        document.getElementById('s2-desc').textContent = `ปีนี้${n}คงผ่านอะไรมาหลายอย่างเลยนะ ทั้งเรื่องเรียนและวันที่เหนื่อยใจ เดินมาถึงโค้งสุดท้ายได้เก่งมากๆ แล้ว ภูมิใจในตัวเองเยอะๆ นะ`;
+        document.getElementById('s3-desc').textContent = `อีกไม่กี่เดือนบทใหม่ของชีวิตกำลังจะเริ่มขึ้น ในวันที่เหนื่อยหรือท้อ อย่าลืมใจดีกับตัวเองให้มากๆ นะ${n}`;
+        document.getElementById('s5-desc').textContent = `ช่วงเร่งปั่นโปรเจกต์ อ่านหนังสือ หรือเริ่มทำงานหนัก อย่ามัวแต่ยุ่งจนลืมดูแลตัวเองนะ ดื่มน้ำให้ครบตามขีดเวลา สุขภาพจะได้ไม่พัง`;
+        document.getElementById('s6-desc').textContent = `พื้นที่สำหรับ${n} เอาไว้จดเป้าหมายในอนาคต ไอเดียเจ๋งๆ หรือระบายความรู้สึกในวันที่โลกใจร้าย เขียนเรื่องราวบทใหม่ลงในเล่มนี้ให้เต็มที่เลย`;
+        document.getElementById('s7-title').innerHTML = `ยินดีด้วยล่วงหน้านะ<br>ว่าที่บัณฑิต${safeName}! 🎓🎉`;
+        document.getElementById('s7-desc').innerHTML = `ขอให้ก้าวต่อไปใจดีกับ${safeName}เสมอ<br>ยิ้มเยอะๆ และเติบโตอย่างสวยงามนะ`;
+      } else if (userRole === 'work') {
+        document.getElementById('s2-desc').textContent = `ปีนี้${n}คงผ่านอะไรมามากมายเลยนะ ทั้งงานและความรับผิดชอบ ขอบคุณที่พาตัวเองมาถึงวันนี้ เก่งมากๆ แล้วนะ`;
+        document.getElementById('s3-desc').textContent = `ในวันที่งานยุ่งหรือเหนื่อยล้า อย่าลืมพักผ่อนและใจดีกับตัวเองให้มากๆ นะ รอยยิ้มของ${n}มีค่าเสมอ`;
+        document.getElementById('s5-desc').textContent = `ทำงานเพลินแค่ไหนก็ห้ามลืมดูแลตัวเองนะ${n} ให้แก้วใบนี้คอยเตือนให้ดื่มน้ำครบตามขีดเวลา ร่างกายและสมองจะได้สดใสพร้อมลุยทุกวัน`;
+        document.getElementById('s6-desc').textContent = `พื้นที่ปลอดภัยของ${n} จะจดแผนงาน ไอเดียใหม่ๆ หรือระบายความเหนื่อยในแต่ละวัน ก็เขียนลงในเล่มนี้ได้เต็มที่เลย`;
+        document.getElementById('s7-title').innerHTML = `ขอให้วันข้างหน้า<br>ใจดีกับ${safeName}ที่สุด! 🎉`;
+        document.getElementById('s7-desc').innerHTML = `ขอให้เป็นการเริ่มต้นปีใหม่ที่ราบรื่น<br>มีความสุขและประสบความสำเร็จในทุกเรื่องนะ`;
+      } else {
+        // kid
+        document.getElementById('s2-desc').textContent = `ปีนี้${n}คงได้เรียนรู้และลองอะไรใหม่ๆ มาเยอะเลยนะ ตั้งใจมากๆ เก่งมากแล้ว พี่ดีใจที่${n}จับได้ของขวัญชิ้นนี้นะ`;
+        document.getElementById('s3-desc').textContent = `ขอให้${n}มีความสุข สนุกกับการเรียนรู้สิ่งใหม่ๆ และยิ้มสดใสแบบนี้ในทุกๆ วันเลยนะ`;
+        document.getElementById('s5-desc').textContent = `ลองแข่งดื่มน้ำให้ทันตามขีดเวลาบนแก้วดูนะ${n} ดื่มน้ำเยอะๆ จะได้โตไวๆ แข็งแรง และมีพลังไปวิ่งเล่นทุกวันเลย!`;
+        document.getElementById('s6-desc').textContent = `สมุดนักจินตนาการของ${n} อยากวาดรูปอะไร อยากเขียนเรื่องสนุกๆ แบบไหน จัดเต็มลงไปในเล่มนี้ได้เลย!`;
+        document.getElementById('s7-title').innerHTML = `โตไวๆ และยิ้มเยอะๆ นะ<br>น้อง${safeName}! 🎈🎉`;
+        document.getElementById('s7-desc').innerHTML = `ขอให้เป็นเด็กดี แข็งแรง<br>และมีความสุขมากๆ ในทุกวันเลยนะ`;
+      }
+    }
+
+    function updateUI() {
+      app.className = `bg-${currentSlide}`;
+      slideCounter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+
+      if (currentSlide === 0) {
+        hintFooter.textContent = 'พิมพ์ชื่อแล้วกดเปิดกล่องได้เลย';
+        slideCounter.style.color = '#ffffff';
+        hintFooter.style.color = '#ffffff';
+      } else if (currentSlide === totalSlides - 1) {
+        hintFooter.textContent = 'แตะซ้ายเพื่อย้อนกลับ';
+        slideCounter.style.color = '#3d2c5a';
+        hintFooter.style.color = '#3d2c5a';
+      } else {
+        hintFooter.textContent = 'แตะซ้าย-ขวา หรือปัดหน้าจอเพื่อเลื่อน';
+        slideCounter.style.color = '#ffffff';
+        hintFooter.style.color = '#ffffff';
+      }
+
+      slides.forEach((slide, idx) => {
+        slide.classList.remove('active', 'prev');
+        if (idx === currentSlide) slide.classList.add('active');
+        else if (idx < currentSlide) slide.classList.add('prev');
+      });
+
+      for (let i = 0; i < totalSlides; i++) {
+        const fill = document.getElementById(`fill-${i}`);
+        if (i < currentSlide) fill.style.width = '100%';
+        else if (i > currentSlide) fill.style.width = '0%';
+      }
+
+      if (currentSlide === 0) {
+        document.getElementById('fill-0').style.width = '100%';
+      }
+
+      if (currentSlide === totalSlides - 1 && typeof confetti === 'function') {
+        confetti({
+          particleCount: 90,
+          spread: 75,
+          origin: { y: 0.6 }
+        });
+      }
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      progress = 0;
+      // หยุดรอในสไลด์แรก (ให้พิมพ์ชื่อ) และสไลด์สุดท้าย
+      if (currentSlide === 0 || currentSlide === totalSlides - 1) return;
+
+      timerInterval = setInterval(() => {
+        if (isPaused) return;
+        progress += (TICK / SLIDE_DURATION) * 100;
+        const currentFill = document.getElementById(`fill-${currentSlide}`);
+        if (currentFill) currentFill.style.width = `${Math.min(progress, 100)}%`;
+
+        if (progress >= 100) {
+          goToSlide(currentSlide + 1);
+        }
+      }, TICK);
+    }
+
+    function goToSlide(index) {
+      if (index < 0) index = 0;
+      if (index >= totalSlides) index = totalSlides - 1;
+      currentSlide = index;
+      updateUI();
+      startTimer();
+    }
+
+    function startExperience(e) {
+      if (e) e.stopPropagation();
+      applyPersonalization();
+      goToSlide(1);
+    }
+
+    function nextSlide(e) {
+      if (e) e.stopPropagation();
+      if (currentSlide === 0) {
+        startExperience();
+        return;
+      }
+      if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1);
+    }
+
+    function prevSlide(e) {
+      if (e) e.stopPropagation();
+      if (currentSlide > 0) goToSlide(currentSlide - 1);
+    }
+
+    function restartStory(e) {
+      if (e) e.stopPropagation();
+      resetVisitor();
+    }
+
+    function resetVisitor() {
+      nameInput.value = '';
+      userName = '';
+      userRole = 'grad';
+      heartClicks = 0;
+      isPaused = false;
+      document.getElementById('heartCount').textContent = '';
+      document.getElementById('btnName').textContent = 'ตัวเอง';
+      document.querySelectorAll('.role-pill').forEach(p => p.classList.toggle('selected', p.dataset.role === 'grad'));
+      goToSlide(0);
+    }
+
+    window.addEventListener('pageshow', e => { if (e.persisted) resetVisitor(); });
+
+    // กด Enter ในช่องชื่อเพื่อเริ่มได้ทันที
+    nameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        nameInput.blur();
+        startExperience();
+      }
+    });
+
+    function sendHeart(e) {
+      if (e) e.stopPropagation();
+      heartClicks++;
+      document.getElementById('heartCount').textContent = `(${heartClicks})`;
+
+      const emojis = ['❤️', '💖', '✨', '💛', '🥰', '🎉'];
+      const rect = e.currentTarget.getBoundingClientRect();
+      const appRect = app.getBoundingClientRect();
+      const startX = rect.left - appRect.left + rect.width / 2;
+      const startY = rect.top - appRect.top;
+
+      for (let i = 0; i < 6; i++) {
+        const heart = document.createElement('div');
+        heart.className = 'floating-heart';
+        heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        heart.style.left = `${startX}px`;
+        heart.style.top = `${startY}px`;
+        heart.style.setProperty('--dx', `${(Math.random() - 0.5) * 160}px`);
+        heart.style.setProperty('--rot', `${(Math.random() - 0.5) * 60}deg`);
+        app.appendChild(heart);
+        setTimeout(() => heart.remove(), 1400);
+      }
+
+      if (heartClicks % 5 === 0 && typeof confetti === 'function') {
+        confetti({ particleCount: 45, spread: 65, origin: { y: 0.7 } });
+      }
+    }
+
+    // Swipe & Tap Controls
+    let touchStartX = 0;
+    let touchStartTime = 0;
+
+    app.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button') || e.target.closest('input')) return;
+      touchStartX = e.clientX;
+      touchStartTime = Date.now();
+      isPaused = true;
+    });
+
+    app.addEventListener('pointercancel', () => { isPaused = false; });
+    window.addEventListener('pointerup', () => { isPaused = false; });
+    app.addEventListener('pointerup', (e) => {
+      if (e.target.closest('button') || e.target.closest('input')) return;
+      isPaused = false;
+      if (currentSlide === 0) return; // หน้าแรกให้กดปุ่มเปิดกล่องเพื่อยืนยันชื่อ
+
+      const diffX = e.clientX - touchStartX;
+      const duration = Date.now() - touchStartTime;
+
+      if (Math.abs(diffX) > 45) {
+        if (diffX < 0) nextSlide();
+        else prevSlide();
+        return;
+      }
+
+      if (duration < 250) {
+        const screenWidth = app.clientWidth;
+        const clickX = e.clientX - app.getBoundingClientRect().left;
+        if (clickX < screenWidth * 0.35) prevSlide();
+        else nextSlide();
+      }
+    });
+
+    updateUI();
+  </script>
+</body>
+</html>
